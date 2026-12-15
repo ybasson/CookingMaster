@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { Alert, Text, View } from 'react-native';
 
@@ -65,6 +66,13 @@ export default function SettingsScreen() {
           )}
         </View>
         {linked ? <Text style={type.small}>{t.ebag.linked}</Text> : <Text style={type.small}>{t.ebag.connectHint}</Text>}
+      </Section>
+
+      <Section title={t.settings.ai}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.md }}>
+          <Text style={[type.small, { flex: 1 }]}>{t.settings.aiHint}</Text>
+          <TextAction label={t.settings.aiManage} color={colors.accent} onPress={() => router.push('/ai-assistants')} />
+        </View>
       </Section>
 
       <Section title={t.settings.units}>

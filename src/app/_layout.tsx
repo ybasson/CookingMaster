@@ -50,6 +50,7 @@ function RootStack() {
         <Stack.Screen name="list/[id]/index" />
         <Stack.Screen name="list/[id]/ebag" />
         <Stack.Screen name="share" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="ai-assistants" />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="sign-in" />

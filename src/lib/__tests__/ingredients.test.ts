@@ -81,6 +81,7 @@ describe('merging', () => {
     expect(combineAmounts({ quantity: 1, unit: 'kg' }, { quantity: 300, unit: 'g' })).toEqual({ quantity: 1300, unit: 'g' });
     expect(combineAmounts({ quantity: 2, unit: null }, { quantity: 4, unit: null })).toEqual({ quantity: 6, unit: null });
     expect(combineAmounts({ quantity: 2, unit: 'pc' }, { quantity: 300, unit: 'g' })).toBeNull();
+    expect(combineAmounts({ quantity: 2, unit: null }, { quantity: 4, unit: 'pc' })).toEqual({ quantity: 6, unit: 'pc' });
   });
   it('finds an unchecked item with the same name', () => {
     const items = [
