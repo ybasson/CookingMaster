@@ -27,7 +27,7 @@ const en = {
     sendCode: 'Email me a code',
     code: '6-digit code',
     verify: 'Sign in',
-    codeSent: 'We sent a code to {email}.',
+    codeSent: 'We emailed {email}. Open it on this phone and tap the sign-in link, or type the code if the email shows one.',
     terms: 'By continuing you agree to the terms and privacy policy.',
   },
   recipes: {
@@ -275,7 +275,7 @@ const bg: Strings = {
     sendCode: 'Изпрати ми код',
     code: '6-цифрен код',
     verify: 'Вход',
-    codeSent: 'Изпратихме код на {email}.',
+    codeSent: 'Изпратихме имейл на {email}. Отвори го на този телефон и натисни линка за вход или въведи кода, ако има такъв.',
     terms: 'Продължавайки, приемаш условията и политиката за поверителност.',
   },
   recipes: {

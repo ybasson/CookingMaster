@@ -31,9 +31,10 @@ Claude for AI recipe import · eBag MCP server for the cart.
 3. Apply the schema: `supabase link --project-ref <ref>` then `supabase db push`
    (or paste `supabase/migrations/*.sql` into the SQL editor).
 4. In Supabase Auth, enable Email (OTP), Apple and Google, and add
-   `cookingmaster://auth-callback` to the redirect URLs. The app signs in with
-   a 6-digit email code, so add `{{ .Token }}` to the **Magic link** and
-   **Confirm signup** email templates (the defaults only contain a link).
+   `cookingmaster://**` to the redirect URLs. Email sign-in works with the
+   default email's link (opened on the phone, it returns to the app at
+   `/auth-callback`). With custom SMTP you can also add `{{ .Token }}` to the
+   **Magic link** and **Confirm signup** templates so the email shows a code.
 5. Deploy the functions and set their secrets:
 
    ```bash

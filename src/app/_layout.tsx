@@ -57,6 +57,7 @@ function RootStack() {
       </Stack.Protected>
       {/* Invites open signed in or out; the screen asks to sign in first. */}
       <Stack.Screen name="invite/[token]" />
+      <Stack.Screen name="auth-callback" />
     </Stack>
   );
 }

@@ -44,7 +44,12 @@ export function useUserId(): string {
 // Sign-in methods
 
 export async function sendEmailCode(email: string) {
-  const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+  // The email has a sign-in link (and a 6-digit code when the template includes
+  // {{ .Token }}). The link opens the app at /auth-callback.
+  const { error } = await supabase.auth.signInWithOtp({
+    email,
+    options: { shouldCreateUser: true, emailRedirectTo: Linking.createURL('auth-callback') },
+  });
   if (error) throw error;
 }
 
