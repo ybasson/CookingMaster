@@ -40,7 +40,7 @@ Claude for AI recipe import · eBag MCP server for the cart.
    ```bash
    supabase secrets set ANTHROPIC_API_KEY=... TOKEN_ENCRYPTION_KEY=$(openssl rand -base64 32)
    supabase functions deploy import-recipe ebag-connect ebag-send-list
-   supabase functions deploy ebag-callback mcp --no-verify-jwt
+   supabase functions deploy ebag-callback mcp open-invite --no-verify-jwt
    ```
 
    Optional secrets: `IMPORTS_PER_DAY` (default 30), `SOCIAL_FETCH_URL` and

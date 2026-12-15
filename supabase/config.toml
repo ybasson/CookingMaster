@@ -7,3 +7,6 @@ verify_jwt = false
 # function checks them itself.
 [functions.mcp]
 verify_jwt = false
+
+[functions.open-invite]
+verify_jwt = false
