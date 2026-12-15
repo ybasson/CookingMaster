@@ -24,7 +24,7 @@ create policy api_tokens_delete on public.api_tokens for delete
 
 create function public.create_api_token(p_name text, p_read_only boolean default false)
 returns table (id uuid, token text)
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 declare
   v_token text;
   v_id uuid;
