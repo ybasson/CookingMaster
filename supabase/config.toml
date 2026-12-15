@@ -1,0 +1,4 @@
+project_id = "cookingmaster"
+
+[functions.ebag-callback]
+verify_jwt = false
