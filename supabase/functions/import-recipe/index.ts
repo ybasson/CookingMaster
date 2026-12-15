@@ -232,7 +232,7 @@ async function gatherSocial(url: string, kind: 'instagram' | 'tiktok'): Promise<
 
 async function gatherPhotos(admin: ReturnType<typeof adminClient>, userId: string, paths: string[]): Promise<Gathered> {
   const content: Content[] = [];
-  for (const path of paths.slice(0, 6)) {
+  for (const path of paths.slice(0, 8)) {
     if (!path.startsWith(`imports/${userId}/`)) throw new HttpError(403, 'Not your upload');
     const { data, error } = await admin.storage.from(BUCKET).download(path);
     if (error) throw error;
@@ -284,7 +284,7 @@ async function run(jobId: string, userId: string, input: any) {
 
     const photos: string[] = [];
     // Photo imports: only keep a photo that shows the dish, not a page of text.
-    const paths: string[] = source === 'photo' ? (input.image_paths ?? []).slice(0, 6) : [];
+    const paths: string[] = source === 'photo' ? (input.image_paths ?? []).slice(0, 8) : [];
     if (r.dish_photo_index != null && paths[r.dish_photo_index]) photos.push(paths[r.dish_photo_index]);
     if (gathered.imageUrl) {
       const cover = await saveCover(admin, userId, gathered.imageUrl);
@@ -311,7 +311,14 @@ async function run(jobId: string, userId: string, input: any) {
     await admin.from('import_jobs').update({ status: 'done', result }).eq('id', jobId);
   } catch (e) {
     console.error('import failed', jobId, e);
-    const message = e instanceof Anthropic.APIError ? 'The AI service is busy. Try again in a minute.' : e instanceof Error ? e.message : 'Import failed';
+    const message =
+      e instanceof Anthropic.APIError
+        ? e.status === 429 || (e.status ?? 500) >= 500
+          ? 'The AI service is busy. Try again in a minute.'
+          : 'We couldn’t read this. Try another photo or link.'
+        : e instanceof Error
+          ? e.message
+          : 'Import failed';
     await admin.from('import_jobs').update({ status: 'failed', error: message }).eq('id', jobId);
   }
 }
