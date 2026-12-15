@@ -283,8 +283,10 @@ create policy "collections delete" on public.collections for delete to authentic
   using (owner_id = auth.uid());
 
 -- Recipes
+-- The owner check is inline (not only in the helper) so INSERT … RETURNING
+-- works: the helper's snapshot can't see a row inserted by the same statement.
 create policy "recipes read" on public.recipes for select to authenticated
-  using (public.can_access_recipe(id));
+  using (owner_id = auth.uid() or public.can_access_recipe(id));
 create policy "recipes insert" on public.recipes for insert to authenticated
   with check (owner_id = auth.uid()
     and (collection_id is null or public.can_access_collection(collection_id, true)));
@@ -302,7 +304,7 @@ create policy "recipe photos write" on public.recipe_photos for all to authentic
 
 -- Lists
 create policy "lists read" on public.lists for select to authenticated
-  using (public.can_access_list(id));
+  using (owner_id = auth.uid() or public.can_access_list(id));
 create policy "lists insert" on public.lists for insert to authenticated
   with check (owner_id = auth.uid());
 create policy "lists update" on public.lists for update to authenticated

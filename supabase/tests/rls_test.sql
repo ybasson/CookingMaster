@@ -15,6 +15,13 @@ begin if not ok then raise exception 'FAILED: %', label; end if; raise notice 'o
 
 -- A creates a list, item, recipe
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+-- insert … returning (what the app's .insert().select() does) must see the new row
+do $$ declare v uuid; begin
+  insert into lists (name) values ('Tmp') returning id into v;
+  insert into recipes (title) values ('Tmp') returning id into v;
+  raise notice 'ok: new list and recipe are returned to their owner';
+end $$;
+delete from lists where name = 'Tmp'; delete from recipes where title = 'Tmp';
 insert into lists (id, name) values ('10000000-0000-0000-0000-000000000001','Weekly shop');
 insert into list_items (list_id, name, normalized_name) values ('10000000-0000-0000-0000-000000000001','Milk','milk');
 insert into recipes (id, title) values ('20000000-0000-0000-0000-000000000001','Banitsa');
