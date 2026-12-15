@@ -88,8 +88,12 @@ function detectSource(url: string): 'instagram' | 'tiktok' | 'web' {
 
 const UA = 'Mozilla/5.0 (compatible; CookingMasterBot/1.0; recipe import)';
 
-async function fetchText(url: string): Promise<string> {
-  const res = await fetch(url, { headers: { 'User-Agent': UA, 'Accept-Language': 'bg,en;q=0.8' }, redirect: 'follow' });
+// Instagram only serves a post's caption and cover image (Open Graph tags)
+// to link-preview crawlers; other clients get a login page.
+const PREVIEW_UA = 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)';
+
+async function fetchText(url: string, userAgent = UA): Promise<string> {
+  const res = await fetch(url, { headers: { 'User-Agent': userAgent, 'Accept-Language': 'bg,en;q=0.8' }, redirect: 'follow' });
   if (!res.ok) throw new Error(`Could not open the link (${res.status}).`);
   return res.text();
 }
@@ -97,7 +101,20 @@ async function fetchText(url: string): Promise<string> {
 function meta(html: string, prop: string): string | null {
   const re = new RegExp(`<meta[^>]+(?:property|name)=["']${prop}["'][^>]*content=["']([^"']*)["']`, 'i');
   const re2 = new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name)=["']${prop}["']`, 'i');
-  return (html.match(re) ?? html.match(re2))?.[1] ?? null;
+  const v = (html.match(re) ?? html.match(re2))?.[1];
+  return v ? decodeEntities(v) : null;
+}
+
+/** Decodes the HTML entities that appear in meta tag values (image URLs carry &amp;). */
+function decodeEntities(s: string): string {
+  return s
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(parseInt(d, 10)))
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
 }
 
 /** schema.org Recipe from JSON-LD, if the page has one. */
@@ -191,10 +208,10 @@ async function gatherSocial(url: string, kind: 'instagram' | 'tiktok'): Promise<
       imageUrl ??= d.thumbnail_url ?? null;
     }
   }
-  if (!caption) {
+  if (!caption || !imageUrl) {
     try {
-      const html = await fetchText(url);
-      caption = meta(html, 'og:description') ?? meta(html, 'description') ?? '';
+      const html = await fetchText(url, kind === 'instagram' ? PREVIEW_UA : UA);
+      if (!caption) caption = meta(html, 'og:description') ?? meta(html, 'description') ?? '';
       imageUrl ??= meta(html, 'og:image');
     } catch {
       // ignore; handled below
