@@ -23,6 +23,8 @@ const en = {
     subtitle: 'Save recipes from anywhere, shop together, fill your eBag cart in one tap.',
     apple: 'Continue with Apple',
     google: 'Continue with Google',
+    guest: 'Try without an account',
+    guestHint: 'Your recipes stay on this account until you sign out. You can add an email later.',
     email: 'Email address',
     sendCode: 'Email me a code',
     code: '6-digit code',
@@ -228,6 +230,7 @@ const en = {
   },
   settings: {
     title: 'Settings',
+    guest: 'Guest (no email yet)',
     account: 'Account',
     language: 'Language',
     shops: 'Shops',
@@ -271,6 +274,8 @@ const bg: Strings = {
     subtitle: 'Пази рецепти отвсякъде, пазарувай заедно, напълни количката в eBag с едно докосване.',
     apple: 'Вход с Apple',
     google: 'Вход с Google',
+    guest: 'Пробвай без акаунт',
+    guestHint: 'Рецептите остават в този акаунт, докато не излезеш. Можеш да добавиш имейл по-късно.',
     email: 'Имейл адрес',
     sendCode: 'Изпрати ми код',
     code: '6-цифрен код',
@@ -476,6 +481,7 @@ const bg: Strings = {
   },
   settings: {
     title: 'Настройки',
+    guest: 'Гост (без имейл)',
     account: 'Профил',
     language: 'Език',
     shops: 'Магазини',

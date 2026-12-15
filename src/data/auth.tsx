@@ -82,6 +82,11 @@ export async function signInWithApple() {
 }
 
 /** Google through Supabase's OAuth flow in an in-app browser. */
+export async function signInAsGuest() {
+  const { error } = await supabase.auth.signInAnonymously();
+  if (error) throw error;
+}
+
 export async function signInWithGoogle() {
   const redirectTo = Linking.createURL('auth-callback');
   const { data, error } = await supabase.auth.signInWithOAuth({

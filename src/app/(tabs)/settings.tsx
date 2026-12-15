@@ -34,7 +34,7 @@ export default function SettingsScreen() {
       <Headline before={t.settings.title} />
 
       <Section title={t.settings.account}>
-        <Text style={type.body}>{session?.user.email ?? session?.user.user_metadata?.full_name ?? '—'}</Text>
+        <Text style={type.body}>{session?.user.email || session?.user.user_metadata?.full_name || (session?.user.is_anonymous ? t.settings.guest : '—')}</Text>
         <TextAction label={t.settings.signOut} onPress={signOut} />
       </Section>
 

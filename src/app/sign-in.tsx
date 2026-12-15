@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Text, View } from 'react-native';
 
 import { Button, ErrorNote, Field, Headline, Kicker, Rule, Screen } from '@/components/ui';
-import { sendEmailCode, signInWithApple, signInWithGoogle, verifyEmailCode } from '@/data/auth';
+import { sendEmailCode, signInAsGuest, signInWithApple, signInWithGoogle, verifyEmailCode } from '@/data/auth';
 import { fmt, useI18n } from '@/i18n';
 import { type } from '@/theme';
 
@@ -112,6 +112,13 @@ export default function SignIn() {
             </>
           )}
           {error ? <ErrorNote message={error} /> : null}
+          <Button
+            label={t.auth.guest}
+            variant="secondary"
+            loading={busy === 'guest'}
+            onPress={() => run('guest', signInAsGuest)}
+          />
+          <Text style={type.small}>{t.auth.guestHint}</Text>
           <Text style={[type.small, { marginTop: 12 }]}>{t.auth.terms}</Text>
         </View>
       </Screen>
