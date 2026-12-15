@@ -11,6 +11,7 @@ import { fmt, speechLocale, useI18n } from '@/i18n';
 import { formatAmount, scaleQuantity, UNIT_LABELS } from '@/lib/ingredients';
 import { speak, useVoiceCommands } from '@/lib/use-voice-commands';
 import { matchIngredient, type VoiceCommand } from '@/lib/voice-commands';
+import { isRtlText, rtlText } from '@/lib/rtl';
 import { colors, fonts, space, type } from '@/theme';
 
 function clock(seconds: number) {
@@ -159,7 +160,7 @@ export default function CookMode() {
               <Text style={type.italic}>{t.cook.done}</Text>
             </Text>
           ) : (
-            <Text style={{ fontFamily: fonts.displayMedium, fontSize: 30, lineHeight: 40, color: colors.ink }}>{current?.text}</Text>
+            <Text style={[{ fontFamily: fonts.displayMedium, fontSize: 30, lineHeight: 40, color: colors.ink }, isRtlText(current?.text) && rtlText]}>{current?.text}</Text>
           )}
           {answer ? <Text style={[type.amount, { fontSize: 20, marginTop: space.lg }]}>{answer}</Text> : null}
         </Pressable>

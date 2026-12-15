@@ -25,6 +25,7 @@ import { newItemFromIngredient, useAddItemsToAnyList, useLists } from '@/data/li
 import { useDeleteRecipe, useRecipe, useRecipePhotos, useUpdateNotes } from '@/data/recipes';
 import { fmt, useI18n } from '@/i18n';
 import { formatAmount, scaleQuantity } from '@/lib/ingredients';
+import { isRtlText, rtlText } from '@/lib/rtl';
 import { colors, fonts, space, type } from '@/theme';
 
 function Stat({ label, value, accent, first }: { label: string; value: string; accent?: boolean; first?: boolean }) {
@@ -63,6 +64,7 @@ export default function RecipeDetail() {
 
   const r = recipe.data;
   const serves = servings ?? r?.servings ?? 4;
+  const rtl = isRtlText(`${r?.title ?? ''} ${r?.ingredients.map((i) => i.name).join(' ') ?? ''}`);
   const scale = r ? serves / r.servings : 1;
   const selectedCount = r ? r.ingredients.length - skipped.size : 0;
   const defaultList = lists.data?.[0];
@@ -154,9 +156,9 @@ export default function RecipeDetail() {
       />
       {kicker ? <Kicker>{kicker}</Kicker> : null}
       {rest.length ? (
-        <Headline size="h1" before={firstWord} accent={rest.length > 1 ? rest[0] : undefined} after={rest.length > 1 ? rest.slice(1).join(' ') : rest[0]} accentColor={colors.ink} />
+        <Headline style={rtl && rtlText} size="h1" before={firstWord} accent={rest.length > 1 ? rest[0] : undefined} after={rest.length > 1 ? rest.slice(1).join(' ') : rest[0]} accentColor={colors.ink} />
       ) : (
-        <Headline size="h1" before={r.title} />
+        <Headline style={rtl && rtlText} size="h1" before={r.title} />
       )}
 
       {photos.data?.length ? (
@@ -168,7 +170,7 @@ export default function RecipeDetail() {
           ))}
         </ScrollView>
       ) : null}
-      {r.description ? <Text style={[type.body, { color: colors.muted }]}>{r.description}</Text> : null}
+      {r.description ? <Text style={[type.body, { color: colors.muted }, rtl && rtlText]}>{r.description}</Text> : null}
 
       <View>
         <Rule strong />
@@ -210,7 +212,7 @@ export default function RecipeDetail() {
       {tab === 'ingredients'
         ? sections.map((s, si) => (
             <View key={si}>
-              {s.title ? <Text style={[type.label, { marginTop: 8, marginBottom: 2 }]}>{s.title}</Text> : null}
+              {s.title ? <Text style={[type.label, { marginTop: 8, marginBottom: 2 }, rtl && rtlText]}>{s.title}</Text> : null}
               {s.items.map(({ i }) => {
                 const ing = r.ingredients[i];
                 const on = !skipped.has(i);
@@ -228,10 +230,10 @@ export default function RecipeDetail() {
                         return next;
                       })
                     }
-                    style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 }}>
+                    style={{ flexDirection: rtl ? 'row-reverse' : 'row', alignItems: 'center', gap: 12, paddingVertical: 8 }}>
                     <Checkbox checked={on} />
-                    <Text style={[type.amount, { width: 64 }, !on && { color: colors.faint }]}>{amount}</Text>
-                    <Text style={[type.body, { flex: 1 }, !on && { color: colors.faint }]}>{ing.name}</Text>
+                    <Text style={[type.amount, { width: 64 }, rtl && { textAlign: 'right' }, !on && { color: colors.faint }]}>{amount}</Text>
+                    <Text style={[type.body, { flex: 1 }, rtl && rtlText, !on && { color: colors.faint }]}>{ing.name}</Text>
                   </Pressable>
                 );
               })}
@@ -241,11 +243,11 @@ export default function RecipeDetail() {
 
       {tab === 'method'
         ? r.steps.map((s, i) => (
-            <View key={i} style={{ flexDirection: 'row', gap: 14, paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderTopColor: colors.ruleLight }}>
+            <View key={i} style={{ flexDirection: rtl ? 'row-reverse' : 'row', gap: 14, paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderTopColor: colors.ruleLight }}>
               <Text style={[type.italic, { fontSize: 22, width: 30 }]}>{i + 1}</Text>
               <View style={{ flex: 1, gap: 4 }}>
-                <Text style={type.body}>{s.text}</Text>
-                {s.timer_minutes ? <Text style={[type.label, { color: colors.accent }]}>{`${t.cook.timer} · ${s.timer_minutes} ${t.common.min}`}</Text> : null}
+                <Text style={[type.body, rtl && rtlText]}>{s.text}</Text>
+                {s.timer_minutes ? <Text style={[type.label, { color: colors.accent }, rtl && { textAlign: 'right' }]}>{`${t.cook.timer} · ${s.timer_minutes} ${t.common.min}`}</Text> : null}
               </View>
             </View>
           ))

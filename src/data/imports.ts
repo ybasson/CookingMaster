@@ -74,8 +74,8 @@ export function useImportJob(jobId: string | undefined) {
   });
 }
 
-/** Import result → editor draft. Photo imports keep the user's own photos. */
-export function draftFromJob(job: ImportJob, photoPaths: string[] = []): RecipeDraft {
+/** Import result → editor draft. The server keeps only photos that show the dish. */
+export function draftFromJob(job: ImportJob): RecipeDraft {
   const r = job.result!;
   return {
     title: r.title,
@@ -91,7 +91,7 @@ export function draftFromJob(job: ImportJob, photoPaths: string[] = []): RecipeD
     steps: r.steps,
     notes: null,
     tags: r.tags ?? [],
-    photos: [...photoPaths, ...(r.photos ?? [])],
+    photos: r.photos ?? [],
   };
 }
 

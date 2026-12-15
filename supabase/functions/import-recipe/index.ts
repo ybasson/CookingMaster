@@ -21,7 +21,12 @@ const RecipeSchema = z.object({
   is_recipe: z.boolean().describe('false if the input contains no recipe'),
   title: z.string(),
   description: z.string().nullable(),
-  language: z.enum(['bg', 'en', 'other']),
+  language: z.enum(['bg', 'en', 'he', 'other']),
+  dish_photo_index: z
+    .number()
+    .int()
+    .nullable()
+    .describe('0-based index of an input photo that shows the finished dish itself (not just recipe text); null if none or no photos'),
   servings: z.number().int().nullable(),
   total_minutes: z.number().int().nullable(),
   oven_temp_c: z.number().int().nullable(),
@@ -278,6 +283,9 @@ async function run(jobId: string, userId: string, input: any) {
     }
 
     const photos: string[] = [];
+    // Photo imports: only keep a photo that shows the dish, not a page of text.
+    const paths: string[] = source === 'photo' ? (input.image_paths ?? []).slice(0, 6) : [];
+    if (r.dish_photo_index != null && paths[r.dish_photo_index]) photos.push(paths[r.dish_photo_index]);
     if (gathered.imageUrl) {
       const cover = await saveCover(admin, userId, gathered.imageUrl);
       if (cover) photos.push(cover);
