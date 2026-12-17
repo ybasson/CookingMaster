@@ -2,3 +2,11 @@ project_id = "cookingmaster"
 
 [functions.ebag-callback]
 verify_jwt = false
+
+# AI assistants send personal access keys (cm_…), not Supabase JWTs; the
+# function checks them itself.
+[functions.mcp]
+verify_jwt = false
+
+[functions.open-invite]
+verify_jwt = false

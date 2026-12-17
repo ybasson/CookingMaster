@@ -9,12 +9,14 @@ import { keys } from './query';
 /**
  * Invite links. With EXPO_PUBLIC_INVITE_BASE_URL set (for example
  * https://cookingmaster.app) links are web links that open the app through
- * universal/app links, and show an install page otherwise. Without it they
- * fall back to the app's own scheme.
+ * universal/app links. Otherwise they go through the open-invite function, a
+ * normal https link that chat apps make tappable and that redirects into the app.
  */
 export function inviteUrl(token: string): string {
   const base = process.env.EXPO_PUBLIC_INVITE_BASE_URL;
   if (base) return `${base.replace(/\/$/, '')}/invite/${token}`;
+  const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
+  if (supabaseUrl) return `${supabaseUrl.replace(/\/$/, '')}/functions/v1/open-invite?t=${token}`;
   return Linking.createURL(`invite/${token}`);
 }
 

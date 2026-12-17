@@ -47,4 +47,5 @@ export const keys = {
   profile: ['profile'] as const,
   linkedShops: ['linked-shops'] as const,
   importJob: (id: string) => ['import-job', id] as const,
+  apiTokens: ['api-tokens'] as const,
 };

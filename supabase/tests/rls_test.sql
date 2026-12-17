@@ -81,6 +81,24 @@ select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
 delete from memberships where resource_type = 'list' and user_id = '00000000-0000-0000-0000-00000000000b';
 select pg_temp.check((select count(*) from lists) = 0, 'B can leave');
 
+-- API tokens: created via RPC, hashed, private to their owner
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+create temp table tok as select * from create_api_token('Claude');
+reset role;
+select pg_temp.check((select token from tok) ~ '^cm_[0-9a-f]{48}$', 'token has cm_ prefix');
+select pg_temp.check((select count(*) from api_tokens where token_hash = encode(sha256(convert_to((select token from tok), 'UTF8')), 'hex')) = 1, 'only the hash is stored');
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
+select pg_temp.check((select count(*) from api_tokens) = 0, 'B cannot see A tokens');
+delete from api_tokens;
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
+select pg_temp.check((select count(*) from api_tokens) = 1, 'B cannot revoke A tokens');
+do $$ begin
+  insert into api_tokens (name, token_hash, token_hint) values ('x', 'y', 'z');
+  raise exception 'FAILED: direct token insert';
+exception when insufficient_privilege then raise notice 'ok: tokens only via RPC'; end $$;
+delete from api_tokens;
+select pg_temp.check((select count(*) from api_tokens) = 0, 'A can revoke own token');
+
 -- A deletes account; everything cascades
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000a');
 select delete_account();

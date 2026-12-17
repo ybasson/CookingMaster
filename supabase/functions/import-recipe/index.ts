@@ -21,7 +21,12 @@ const RecipeSchema = z.object({
   is_recipe: z.boolean().describe('false if the input contains no recipe'),
   title: z.string(),
   description: z.string().nullable(),
-  language: z.enum(['bg', 'en', 'other']),
+  language: z.enum(['bg', 'en', 'he', 'other']),
+  dish_photo_index: z
+    .number()
+    .int()
+    .nullable()
+    .describe('0-based index of an input photo that shows the finished dish itself (not just recipe text); null if none or no photos'),
   servings: z.number().int().nullable(),
   total_minutes: z.number().int().nullable(),
   oven_temp_c: z.number().int().nullable(),
@@ -88,8 +93,12 @@ function detectSource(url: string): 'instagram' | 'tiktok' | 'web' {
 
 const UA = 'Mozilla/5.0 (compatible; CookingMasterBot/1.0; recipe import)';
 
-async function fetchText(url: string): Promise<string> {
-  const res = await fetch(url, { headers: { 'User-Agent': UA, 'Accept-Language': 'bg,en;q=0.8' }, redirect: 'follow' });
+// Instagram only serves a post's caption and cover image (Open Graph tags)
+// to link-preview crawlers; other clients get a login page.
+const PREVIEW_UA = 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)';
+
+async function fetchText(url: string, userAgent = UA): Promise<string> {
+  const res = await fetch(url, { headers: { 'User-Agent': userAgent, 'Accept-Language': 'bg,en;q=0.8' }, redirect: 'follow' });
   if (!res.ok) throw new Error(`Could not open the link (${res.status}).`);
   return res.text();
 }
@@ -97,7 +106,20 @@ async function fetchText(url: string): Promise<string> {
 function meta(html: string, prop: string): string | null {
   const re = new RegExp(`<meta[^>]+(?:property|name)=["']${prop}["'][^>]*content=["']([^"']*)["']`, 'i');
   const re2 = new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name)=["']${prop}["']`, 'i');
-  return (html.match(re) ?? html.match(re2))?.[1] ?? null;
+  const v = (html.match(re) ?? html.match(re2))?.[1];
+  return v ? decodeEntities(v) : null;
+}
+
+/** Decodes the HTML entities that appear in meta tag values (image URLs carry &amp;). */
+function decodeEntities(s: string): string {
+  return s
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(parseInt(d, 10)))
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
 }
 
 /** schema.org Recipe from JSON-LD, if the page has one. */
@@ -191,10 +213,10 @@ async function gatherSocial(url: string, kind: 'instagram' | 'tiktok'): Promise<
       imageUrl ??= d.thumbnail_url ?? null;
     }
   }
-  if (!caption) {
+  if (!caption || !imageUrl) {
     try {
-      const html = await fetchText(url);
-      caption = meta(html, 'og:description') ?? meta(html, 'description') ?? '';
+      const html = await fetchText(url, kind === 'instagram' ? PREVIEW_UA : UA);
+      if (!caption) caption = meta(html, 'og:description') ?? meta(html, 'description') ?? '';
       imageUrl ??= meta(html, 'og:image');
     } catch {
       // ignore; handled below
@@ -210,7 +232,7 @@ async function gatherSocial(url: string, kind: 'instagram' | 'tiktok'): Promise<
 
 async function gatherPhotos(admin: ReturnType<typeof adminClient>, userId: string, paths: string[]): Promise<Gathered> {
   const content: Content[] = [];
-  for (const path of paths.slice(0, 6)) {
+  for (const path of paths.slice(0, 8)) {
     if (!path.startsWith(`imports/${userId}/`)) throw new HttpError(403, 'Not your upload');
     const { data, error } = await admin.storage.from(BUCKET).download(path);
     if (error) throw error;
@@ -261,6 +283,9 @@ async function run(jobId: string, userId: string, input: any) {
     }
 
     const photos: string[] = [];
+    // Photo imports: only keep a photo that shows the dish, not a page of text.
+    const paths: string[] = source === 'photo' ? (input.image_paths ?? []).slice(0, 8) : [];
+    if (r.dish_photo_index != null && paths[r.dish_photo_index]) photos.push(paths[r.dish_photo_index]);
     if (gathered.imageUrl) {
       const cover = await saveCover(admin, userId, gathered.imageUrl);
       if (cover) photos.push(cover);
@@ -286,7 +311,14 @@ async function run(jobId: string, userId: string, input: any) {
     await admin.from('import_jobs').update({ status: 'done', result }).eq('id', jobId);
   } catch (e) {
     console.error('import failed', jobId, e);
-    const message = e instanceof Anthropic.APIError ? 'The AI service is busy. Try again in a minute.' : e instanceof Error ? e.message : 'Import failed';
+    const message =
+      e instanceof Anthropic.APIError
+        ? e.status === 429 || (e.status ?? 500) >= 500
+          ? 'The AI service is busy. Try again in a minute.'
+          : 'We couldn’t read this. Try another photo or link.'
+        : e instanceof Error
+          ? e.message
+          : 'Import failed';
     await admin.from('import_jobs').update({ status: 'failed', error: message }).eq('id', jobId);
   }
 }

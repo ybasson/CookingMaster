@@ -8,7 +8,7 @@ import { useI18n } from '@/i18n';
 
 /** New recipe by hand, or the review step after an AI import (?job=…). */
 export default function NewRecipe() {
-  const { job: jobId, photos } = useLocalSearchParams<{ job?: string; photos?: string }>();
+  const { job: jobId } = useLocalSearchParams<{ job?: string }>();
   const { t } = useI18n();
   const job = useImportJob(jobId);
   const save = useSaveRecipe();
@@ -23,7 +23,7 @@ export default function NewRecipe() {
     );
   }
 
-  const initial = jobId && job.data ? draftFromJob(job.data, photos ? (JSON.parse(photos) as string[]) : []) : emptyDraft();
+  const initial = jobId && job.data ? draftFromJob(job.data) : emptyDraft();
 
   return (
     <RecipeEditor

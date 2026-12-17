@@ -139,7 +139,7 @@ export default function RecipesScreen() {
           <Row key={r.id} recipe={r} n={i + 2} />
         ))}
       </ScrollView>
-      <View style={{ position: 'absolute', right: space.lg, bottom: 20 }}>
+      <View style={{ position: 'absolute', right: space.lg, bottom: 20 + 0 }}>
         <SquareButton dark label={t.importer.title + ' ' + t.importer.titleAccent} onPress={() => router.push('/import')}>
           <PlusIcon color={colors.paper} size={24} />
         </SquareButton>

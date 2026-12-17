@@ -8,10 +8,12 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { ShareIntentProvider } from 'expo-share-intent';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { ShareIntentHandler } from '@/components/ShareIntentHandler';
 import { AuthProvider, useAuth } from '@/data/auth';
 import { QueryProvider } from '@/data/query';
 import { I18nProvider } from '@/i18n';
@@ -39,6 +41,8 @@ function RootStack() {
   const signedIn = !!session;
 
   return (
+    <>
+    <ShareIntentHandler signedIn={signedIn} />
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.paper } }}>
       <Stack.Protected guard={signedIn}>
         <Stack.Screen name="(tabs)" />
@@ -50,18 +54,22 @@ function RootStack() {
         <Stack.Screen name="list/[id]/index" />
         <Stack.Screen name="list/[id]/ebag" />
         <Stack.Screen name="share" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="ai-assistants" />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="sign-in" />
       </Stack.Protected>
       {/* Invites open signed in or out; the screen asks to sign in first. */}
       <Stack.Screen name="invite/[token]" />
+      <Stack.Screen name="auth-callback" />
     </Stack>
+    </>
   );
 }
 
 export default function RootLayout() {
   return (
+    <ShareIntentProvider>
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <I18nProvider>
@@ -74,5 +82,6 @@ export default function RootLayout() {
         </I18nProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
+    </ShareIntentProvider>
   );
 }

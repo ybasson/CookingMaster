@@ -6,6 +6,7 @@ import {
   Pressable,
   ScrollView,
   StyleProp,
+  TextStyle,
   StyleSheet,
   Text,
   TextInput,
@@ -13,7 +14,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, fonts, space, type } from '@/theme';
 
@@ -30,18 +31,21 @@ export function Screen({
   footer?: ReactNode;
   edges?: ('top' | 'bottom')[];
 }) {
+  // Android draws edge to edge: keep content and the footer above the system navigation bar.
+  const insets = useSafeAreaInsets();
+  const bottom = edges.includes('bottom') ? 0 : insets.bottom;
   return (
     <SafeAreaView style={styles.screen} edges={edges}>
       {scroll ? (
         <ScrollView
-          contentContainerStyle={[styles.content, footer ? { paddingBottom: 140 } : null]}
+          contentContainerStyle={[styles.content, { paddingBottom: (footer ? 140 : space.xl) + bottom }]}
           keyboardShouldPersistTaps="handled">
           {children}
         </ScrollView>
       ) : (
-        <View style={[styles.content, { flex: 1 }]}>{children}</View>
+        <View style={[styles.content, { flex: 1, paddingBottom: space.xl + bottom }]}>{children}</View>
       )}
-      {footer ? <View style={styles.footer}>{footer}</View> : null}
+      {footer ? <View style={[styles.footer, { paddingBottom: 16 + bottom }]}>{footer}</View> : null}
     </SafeAreaView>
   );
 }
@@ -58,15 +62,17 @@ export function Headline({
   after,
   size = 'hero',
   accentColor = colors.accent,
+  style,
 }: {
   before?: string;
   accent?: string;
   after?: string;
   size?: 'hero' | 'h1' | 'h2';
   accentColor?: string;
+  style?: StyleProp<TextStyle>;
 }) {
   return (
-    <Text style={type[size]} accessibilityRole="header">
+    <Text style={[type[size], style]} accessibilityRole="header">
       {before ? `${before} ` : ''}
       {accent ? <Text style={[type.italic, { color: accentColor }]}>{accent}</Text> : null}
       {after ? (after.startsWith('?') ? after : ` ${after}`) : ''}
@@ -316,15 +322,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   field: {
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderTopColor: colors.ink,
-    borderBottomColor: colors.rule,
+    borderWidth: 1,
+    borderColor: colors.rule,
     minHeight: 48,
     fontFamily: fonts.body,
     fontSize: 15,
     color: colors.ink,
-    paddingHorizontal: 0,
+    paddingHorizontal: 12,
   },
   checkbox: {
     width: 20,
